@@ -2,7 +2,9 @@
 // Serves the page and images from KV, and stores quote requests in D1.
 // Bindings: DB (D1 nue-valbonne-quotes), ASSETS_KV (KV nue-valbonne-assets),
 // GA_ID (plain text, optional), UPLOAD_KEY (secret; rotated to an unknown value after each upload).
+// NOTIFY (send_email, verified destination hemal@theseshbars.com) emails each new quote request.
 // Files are written to KV by .github/workflows/upload.yml through PUT /__upload/<key>.
+import { EmailMessage } from "cloudflare:email";
 
 const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
@@ -76,7 +78,54 @@ async function handleQuote(request, env) {
       clean(request.headers.get("user-agent"), 300),
     )
     .run();
+  try {
+    await notify(env, { name, email, phone: clean(d.phone, 40), occasion, eventDate, guests, location: clean(d.location, 200), message: clean(d.message, 3000) });
+  } catch (err) {
+    console.error("quote email failed", err && err.message);
+  }
   return json({ ok: true });
+}
+
+// Emails a new quote request to the Sesh Bars inbox. The request is already saved, so a failure here is only logged.
+async function notify(env, q) {
+  if (!env.NOTIFY) return;
+  const from = "quotes@nuevalbonne.co.uk";
+  const to = "hemal@theseshbars.com";
+  const oneLine = (v) => String(v || "").replace(/[\r\n]+/g, " ");
+  const lines = [
+    "New quote request from nuevalbonne.co.uk",
+    "",
+    "Name: " + oneLine(q.name),
+    "Email: " + oneLine(q.email),
+    "Phone: " + oneLine(q.phone || "-"),
+    "Occasion: " + oneLine(q.occasion),
+    "Date: " + oneLine(q.eventDate || "-"),
+    "Guests: " + oneLine(q.guests || "-"),
+    "Venue or town: " + oneLine(q.location || "-"),
+    "",
+    "Message:",
+    q.message || "-",
+    "",
+    "Reply to this email to answer them directly.",
+  ];
+  const b64 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
+  const subject = "=?UTF-8?B?" + b64("New Nue Valbonne quote: " + oneLine(q.occasion) + " - " + oneLine(q.name)) + "?=";
+  const replyTo = /^[^@\s<>",;]+@[^@\s<>",;]+$/.test(q.email) ? q.email : from;
+  const body = b64(lines.join("\r\n")).replace(/(.{76})/g, "$1\r\n");
+  const raw = [
+    "From: Nue Valbonne website <" + from + ">",
+    "To: " + to,
+    "Reply-To: " + replyTo,
+    "Subject: " + subject,
+    "Message-ID: <" + crypto.randomUUID() + "@nuevalbonne.co.uk>",
+    "Date: " + new Date().toUTCString(),
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    body,
+  ].join("\r\n");
+  await env.NOTIFY.send(new EmailMessage(from, to, raw));
 }
 
 async function handleUpload(request, env, key) {
