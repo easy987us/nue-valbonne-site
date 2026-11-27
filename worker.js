@@ -18,6 +18,12 @@ const FILES = {
   "brand/nue-valbonne-720.webp": "image/webp",
   "brand/nue-valbonne-1440.webp": "image/webp",
   "brand/nue-valbonne-720.png": "image/png",
+  "brand/party-at-the-bar-720.webp": "image/webp",
+  "brand/party-at-the-bar-1440.webp": "image/webp",
+  "brand/wedding-cocktails-480.webp": "image/webp",
+  "brand/wedding-cocktails-960.webp": "image/webp",
+  "brand/sesh-bars-team-600.webp": "image/webp",
+  "brand/sesh-bars-team-1200.webp": "image/webp",
   "social/profile.png": "image/png",
   "social/cover.png": "image/png",
 };

@@ -7,8 +7,12 @@ Nue Valbonne is a trading name of The Sesh Bars Ltd.
 
 - `index.html`: the whole one-page site (styles and script inline). `__GA_ID__` is replaced at runtime with the Worker's `GA_ID` setting.
 - `worker.js`: the Worker. Serves the page and images from KV (`nue-valbonne-assets`), saves quote form requests to D1 (`nue-valbonne-quotes`, table `quote_requests`) and emails each one to hemal@theseshbars.com from quotes@nuevalbonne.co.uk (Reply goes to the customer).
-- `brand/`: approved neon logo exports and brand notes. `social/`: Facebook profile and cover images, served at `/social/*`.
+- `brand/`: approved neon logo exports, brand notes and responsive homepage photos. `social/`: Facebook profile and cover images, served at `/social/*`.
 - `.github/workflows/upload.yml`: uploads the page and images to KV. Run by hand with a one-time upload key; the key is switched off afterwards.
+
+## Homepage photography
+
+The two hero photographs, `party-at-the-bar` and `wedding-cocktails`, are AI-generated illustrations. The `sesh-bars-team` photograph shows the actual crew and comes from [The Sesh Bars](https://theseshbars.com/images/bar-team-outdoor-selfie.jpg). Each photograph has two WebP sizes in `brand/`.
 
 ## Changing the site
 

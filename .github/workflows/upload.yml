@@ -33,5 +33,5 @@ jobs:
             curl -sS --fail-with-body -X PUT -H "x-upload-key: $KEY" --data-binary "@$1" "$SITE/__upload/$2"
             echo
           }
-          up index.html page/index.html
           for f in brand/*.webp brand/*.png social/*.png; do up "$f" "$f"; done
+          up index.html page/index.html
