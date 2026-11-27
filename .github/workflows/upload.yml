@@ -1,0 +1,37 @@
+# Uploads the page and images to the live site's storage (Cloudflare KV).
+# Claude runs this by hand with a one-time upload key, then switches the key off.
+name: Upload site files
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_key:
+        description: One-time upload key (set by Claude, switched off after the run)
+        required: true
+      site:
+        description: Site address to upload to
+        required: true
+        default: https://nue-valbonne-site.hemal-f65.workers.dev
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload files
+        env:
+          KEY: ${{ inputs.upload_key }}
+          SITE: ${{ inputs.site }}
+        run: |
+          echo "::add-mask::$KEY"
+          set -e
+          up() {
+            echo "Uploading $1 as $2"
+            curl -sS --fail-with-body -X PUT -H "x-upload-key: $KEY" --data-binary "@$1" "$SITE/__upload/$2"
+            echo
+          }
+          up index.html page/index.html
+          for f in brand/*.webp brand/*.png social/*.png; do up "$f" "$f"; done
